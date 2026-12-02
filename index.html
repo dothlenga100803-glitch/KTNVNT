@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn Tập Kỹ Thuật Nghiệp Vụ Ngoại Thương (Anh - Trung - Việt)</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Google Fonts: Inter & Noto Sans SC cho tiếng Trung chuẩn xác -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Tải Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans SC', 'sans-serif'],
+                        cn: ['Noto Sans SC', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Tùy chỉnh thanh cuộn mượt mà cho giao diện 2 cột */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .chinese-text {
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-100 selection:text-blue-900">
+
+    <!-- Thanh điều hướng trên cùng (Header) -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white shadow-md">
+                    <i data-lucide="ship" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
+                        Kỹ Thuật Nghiệp Vụ Ngoại Thương <span class="text-blue-600 chinese-text font-medium">(国际贸易实务)</span>
+                    </h1>
+                    <p class="text-xs text-slate-500">Tổng hợp Thuật ngữ Anh - Trung - Việt & Luyện tập toàn diện</p>
+                </div>
+            </div>
+
+            <!-- Thanh chuyển chế độ xem trên Mobile / Tablet -->
+            <div class="flex lg:hidden bg-slate-100 p-1 rounded-xl w-full sm:w-auto">
+                <button onclick="switchMobileTab('left')" id="tab-btn-left" class="flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-sm font-semibold bg-white text-blue-600 shadow-sm transition">
+                    📚 Từ điển & Giải thích
+                </button>
+                <button onclick="switchMobileTab('right')" id="tab-btn-right" class="flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+                    ✍️ Bài tập ôn luyện
+                </button>
+            </div>
+
+            <!-- Thống kê nhanh trên Desktop -->
+            <div class="hidden lg:flex items-center gap-4 text-xs font-medium">
+                <span class="px-3 py-1.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100">
+                    📖 <strong id="total-terms-count">0</strong> Thuật ngữ cốt lõi
+                </span>
+                <span class="px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100">
+                    🎯 <strong id="total-quiz-count">0</strong> Câu hỏi ôn tập
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Khung nội dung chính chia 2 cột (Split View) -->
+    <main class="max-w-[1600px] mx-auto px-3 sm:px-6 py-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+            <!-- ========================================== -->
+            <!-- CỘT TRÁI: THUẬT NGỮ ANH - TRUNG - VIỆT     -->
+            <!-- ========================================== -->
+            <section id="left-panel" class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col lg:h-[calc(100vh-96px)] overflow-hidden">
+                <!-- Header của Cột Trái -->
+                <div class="p-4 border-b border-slate-100 bg-slate-50/70 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                            <i data-lucide="book-open" class="w-5 h-5 text-blue-600"></i>
+                            <span>Kho Thuật Ngữ & Giải Thích (中文详解)</span>
+                        </h2>
+                        <span id="filtered-count" class="text-xs font-medium text-slate-500 bg-white px-2.5 py-1 rounded-lg border border-slate-200">
+                            Hiển thị tất cả
+                        </span>
+                    </div>
+
+                    <!-- Ô tìm kiếm -->
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="search-input" placeholder="Tìm tiếng Anh, tiếng Trung (VD: 提单, CY, FOB), tiếng Việt..." 
+                            class="w-full pl-10 pr-4 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
+                    </div>
+
+                    <!-- Bộ lọc danh mục -->
+                    <div class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar" id="category-filters">
+                        <button data-cat="all" class="cat-btn active px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white whitespace-nowrap transition">
+                            Tất cả
+                        </button>
+                        <button data-cat="incoterms" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 whitespace-nowrap transition">
+                            Incoterms 2020 (11)
+                        </button>
+                        <button data-cat="logistics" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 whitespace-nowrap transition">
+                            Vận tải & CY/B/L/AWB
+                        </button>
+                        <button data-cat="documents" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 whitespace-nowrap transition">
+                            Chứng từ & Thanh toán
+                        </button>
+                        <button data-cat="negotiation" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 whitespace-nowrap transition">
+                            Đàm phán, Khiếu nại & ICC
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Danh sách thẻ thuật ngữ (Cuộn độc lập) -->
+                <div id="terms-container" class="p-4 space-y-4 overflow-y-auto flex-1">
+                    <!-- Nội dung được render bằng JavaScript -->
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- CỘT PHẢI: BÀI TẬP ÔN LUYỆN TOÀN DIỆN       -->
+            <!-- ========================================== -->
+            <section id="right-panel" class="hidden lg:flex lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm flex-col lg:h-[calc(100vh-96px)] overflow-hidden">
+                <!-- Header của Cột Phải -->
+                <div class="p-4 border-b border-slate-100 bg-gradient-to-r from-indigo-50/80 to-blue-50/80 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                            <i data-lucide="pen-tool" class="w-5 h-5 text-indigo-600"></i>
+                            <span>Luyện Tập Toàn Bộ Kiến Thức</span>
+                        </h2>
+                        <div class="flex items-center gap-2">
+                            <span id="score-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-600 text-white shadow-sm">
+                                Điểm: 0 / 0
+                            </span>
+                            <button onclick="resetAllExercises()" class="p-1.5 text-slate-500 hover:text-indigo-600 hover:bg-white rounded-lg transition" title="Làm lại từ đầu">
+                                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Các tab dạng bài tập -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                        <button onclick="switchQuizMode('mcq')" id="qtab-mcq" class="qtab-btn px-2.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm transition text-center">
+                            1. Trắc nghiệm tổng hợp
+                        </button>
+                        <button onclick="switchQuizMode('fill')" id="qtab-fill" class="qtab-btn px-2.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition text-center">
+                            2. Điền từ tiếng Trung
+                        </button>
+                        <button onclick="switchQuizMode('match')" id="qtab-match" class="qtab-btn px-2.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition text-center">
+                            3. Ghép thẻ 3 ngôn ngữ
+                        </button>
+                        <button onclick="switchQuizMode('case')" id="qtab-case" class="qtab-btn px-2.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition text-center">
+                            4. Tình huống Incoterms
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Khu vực hiển thị bài tập (Cuộn độc lập) -->
+                <div id="quiz-container" class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-5">
+                    <!-- Nội dung bài tập được render động -->
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Hộp thông báo Toast (Thay thế alert) -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5">
+            <i data-lucide="info" class="w-4 h-4 text-blue-400"></i>
+            <span id="toast-msg">Thông báo</span>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. CƠ SỞ DỮ LIỆU THUẬT NGỮ TOÀN DIỆN (TỪ 2 FILE ĐỀ CƯƠNG & UNIT 4)
+        // =========================================================================
+        const termsData = [
+            // --- NHÓM 1: VẬN TẢI & BÃI CONTAINER ---
+            {
+                id: "cy",
+                category: "logistics",
+                en: "Container Yard (CY)",
+                cn: "集装箱堆场",
+                pinyin: "Jízhuāngxiāng duīchǎng",
+                vi: "Bãi container (trong cảng biển hoặc cảng cạn)",
+                explanation_cn: "集装箱堆场（CY），经常被称为场站，是指办理集装箱重箱或者空箱的装卸、搬运、转运、保管、维修、冲洗、熏蒸、交接的场所。常见的交接方式有 CY-CY（场到场，海运整箱运输最常见）和 CY-CFS（场到站）。在 CY-CY 方式下，船公司从装船港（POL）堆场接收重箱起负责，直至卸货港（POD）指定堆场交付为止。",
+                example_cn: "这批整箱货采用 CY-CY（场到场）的交接方式，发货人需将重箱拖至船公司指定的集装箱堆场。",
+                example_vi: "Lô hàng nguyên container này áp dụng phương thức giao nhận CY-CY (bãi đến bãi), người gửi hàng cần kéo container có hàng tới bãi container do hãng tàu chỉ định."
+            },
+            {
+                id: "direct_bl",
+                category: "logistics",
+                en: "Direct Bill of Lading (Direct B/L)",
+                cn: "直达提单",
+                pinyin: "Zhídá tídān",
+                vi: "Vận đơn đi thẳng (Vận đơn trực tiếp)",
+                explanation_cn: "指货物从装船港（POL）装船后，中途没有任何换船，由同一艘船一直运到卸货港（POD）卸货而签发的提单。直达提单上仅列有起运港和目的港名称。如果信用证（L/C）规定“不准转船”（Transshipment not allowed），卖方必须取得直达提单才能向银行办理议付货款。",
+                example_cn: "由于信用证明确规定不准转船，我们要求船公司必须签发直达提单（Direct B/L）。",
+                example_vi: "Do Thư tín dụng (L/C) quy định rõ không cho phép chuyển tải, chúng tôi yêu cầu hãng tàu phải ký phát vận đơn đi thẳng (Direct B/L)."
+            },
+            {
+                id: "awb",
+                category: "logistics",
+                en: "Airway Bill (AWB) / MAWB & HAWB",
+                cn: "航空运单 / 空运提单 (主单与分单)",
+                pinyin: "Hángkōng yùndān",
+                vi: "Vận đơn hàng không (Vận đơn chủ & Vận đơn nhà)",
+                explanation_cn: "空运运单（AWB），也叫航空货运单，习惯上叫运单（海运才叫提单 B/L）。空运运单不是物权凭证，不能转让。出单方式分为两种：出直单（Direct AWB）和出分单。出分单时包含由航空公司签发的航空主运单（MAWB - Master AWB）和由货运代理人签发的航空分运单（HAWB - House AWB）。",
+                example_cn: "空运货物包装要求轻便，航空公司签发的主单称为 MAWB，货代签发的分单称为 HAWB。",
+                example_vi: "Bao bì hàng vận chuyển đường hàng không yêu cầu gọn nhẹ; vận đơn chủ do hãng hàng không phát hành gọi là MAWB, vận đơn nhà do forwarder phát hành gọi là HAWB."
+            },
+            {
+                id: "bl",
+                category: "logistics",
+                en: "Bill of Lading (B/L)",
+                cn: "海运提单",
+                pinyin: "Hǎiyùn tídān",
+                vi: "Vận đơn đường biển",
+                explanation_cn: "是承运人（船公司）或其代理人在收到货物后签发给托运人的书面凭证。海运提单具有三大功能：货物收据、运输合同的证明、以及最重要的——物权凭证（可以通过背书转让）。",
+                example_cn: "卖方装船后凭全套清洁已装船海运提单（Clean on Board B/L）向银行交单结汇。",
+                example_vi: "Sau khi xếp hàng lên tàu, người bán xuất trình bộ vận đơn đường biển sạch đã xếp hàng lên tàu cho ngân hàng để thanh toán."
+            },
+            {
+                id: "consignor_consignee",
+                category: "logistics",
+                en: "Consignor (Shipper) / Consignee",
+                cn: "发货人 (托运人) / 收货人",
+                pinyin: "Fāhuòrén / Shōuhuòrén",
+                vi: "Người gửi hàng (Người giao hàng) / Người nhận hàng",
+                explanation_cn: "在运输单证中，Consignor（也常称 Shipper）是指委托承运人运输货物的发货人；Consignee 是指提单或运单上指定的有权提取货物的收货人。注意区分邮件/文件往来中的 Sender（发件人）和 Recipient（收件人）。",
+                example_cn: "请在提单上准确填写发货人（Consignor）和收货人（Consignee）的公司名称及地址。",
+                example_vi: "Vui lòng điền chính xác tên công ty và địa chỉ của người gửi hàng (Consignor) và người nhận hàng (Consignee) trên vận đơn."
+            },
+
+            // --- NHÓM 2: INCOTERMS 2020 (11 ĐIỀU KIỆN) ---
+            {
+                id: "incoterms_overview",
+                category: "incoterms",
+                en: "Incoterms® 2020 (ICC)",
+                cn: "2020年国际贸易术语解释通则",
+                pinyin: "Guójì màoyì shùyǔ jiěshì tōngzé",
+                vi: "Quy tắc Incoterms 2020 (do Phòng Thương mại Quốc tế ICC ban hành)",
+                explanation_cn: "由国际商会（ICC）制定并每10年修订一次。Incoterms 2020 共包含 11 种贸易术语，分为两大类：第一类适用于任何运输方式（7种：EXW, FCA, CPT, CIP, DAP, DPU, DDP）；第二类仅适用于海运和内河水运（4种：FAS, FOB, CFR, CIF）。每个术语均规定了买卖双方各自的 10 项义务（A1-A10 卖方义务，B1-B10 买方义务）。",
+                example_cn: "根据 Incoterms® 2020，由买方承担出口清关责任及费用的术语只有 EXW；卖方义务最小的是 EXW，最大的是 DDP。",
+                example_vi: "Theo Incoterms 2020, điều kiện duy nhất người mua chịu trách nhiệm và chi phí thông quan xuất khẩu là EXW; nghĩa vụ người bán ít nhất là EXW, nhiều nhất là DDP."
+            },
+            {
+                id: "exw",
+                category: "incoterms",
+                en: "EXW (Ex Works)",
+                cn: "工厂交货",
+                pinyin: "Gōngchǎng jiāohuò",
+                vi: "Giao hàng tại xưởng (Nhóm E - Cước phí chính chưa trả)",
+                explanation_cn: "【任何运输方式】卖方在其所在地（工厂或仓库）将货物置于买方处置之下即完成交货。卖方不负责将货物装上买方安排的车辆，也不办理出口清关手续。这是卖方承担责任、费用和风险最小的术语。",
+                example_cn: "合同价格条件为 EXW 越南平阳工厂，买方需自行派车到工厂装货并办理出口报关。",
+                example_vi: "Điều kiện giá hợp đồng là EXW nhà máy Bình Dương, Việt Nam; người mua phải tự điều xe đến xưởng bốc hàng và làm thủ tục hải quan xuất khẩu."
+            },
+            {
+                id: "fca",
+                category: "incoterms",
+                en: "FCA (Free Carrier)",
+                cn: "货交承运人",
+                pinyin: "Huò jiāo chéngyùnrén",
+                vi: "Giao cho người chuyên chở (Nhóm F - Cước phí chính chưa trả)",
+                explanation_cn: "【任何运输方式】卖方办理出口清关，并在指定地点将货物交给买方指定的承运人。交货分两种情况：(1) 若指定地点在卖方所在地，卖方负责装上买方运输工具；(2) 若在其他指定地点，卖方将货物运至该地后，在自己的运输工具上准备好待卸货即完成交货（不负责卸货）。",
+                example_cn: "对于集装箱多式联运货物，国际商会推荐使用 FCA 代替 FOB。",
+                example_vi: "Đối với hàng hóa vận tải đa phương thức bằng container, ICC khuyến nghị sử dụng FCA thay thế cho FOB."
+            },
+            {
+                id: "cpt",
+                category: "incoterms",
+                en: "CPT (Carriage Paid To)",
+                cn: "运费付至",
+                pinyin: "Yùnfèi fù zhì",
+                vi: "Cước phí trả tới (Nhóm C - Cước phí chính đã trả)",
+                explanation_cn: "【任何运输方式】卖方办理出口清关，签订运输合同并支付将货物运至指定目的地的运费。但风险在卖方于起运地将货物交给第一承运人时即转移给买方（费用与风险划分点分离）。卖方无义务办理保险。",
+                example_cn: "CPT 术语下，卖方支付到目的地的运费，但货物交由第一承运人后的运输风险由买方承担。",
+                example_vi: "Theo điều kiện CPT, người bán trả cước phí tới nơi đến, nhưng rủi ro vận chuyển sau khi giao cho người chuyên chở đầu tiên thuộc về người mua."
+            },
+            {
+                id: "cip",
+                category: "incoterms",
+                en: "CIP (Carriage and Insurance Paid To)",
+                cn: "运费和保险费付至",
+                pinyin: "Yùnfèi hé bǎoxiǎnfèi fù zhì",
+                vi: "Cước phí và bảo hiểm trả tới (Nhóm C - Cước phí chính đã trả)",
+                explanation_cn: "【任何运输方式】除具备 CPT 的所有义务外，卖方还必须为买方货物在运输途中的灭失或损坏风险办理保险（Incoterms 2020 规定 CIP 卖方需投保协会货物条款 A 险，即最高险别）。风险同样在起运地交货给承运人时转移。",
+                example_cn: "空运高价值电子产品通常采用 CIP 术语，由卖方负责安排空运并购买一切险。",
+                example_vi: "Vận chuyển hàng không các sản phẩm điện tử giá trị cao thường dùng điều kiện CIP, người bán lo vận tải và mua bảo hiểm mọi rủi ro."
+            },
+            {
+                id: "dap",
+                category: "incoterms",
+                en: "DAP (Delivered at Place)",
+                cn: "目的地交货",
+                pinyin: "Mùdìdì jiāohuò",
+                vi: "Giao tại nơi đến (Nhóm D - Nhóm hàng đến)",
+                explanation_cn: "【任何运输方式】卖方在指定目的地将仍处于抵达的运输工具上、且已做好卸载准备的货物交由买方处置时，即完成交货。卖方承担运至该地点的一切风险和费用，但不负责目的地卸货，也不负责进口清关和缴纳进口关税。",
+                example_cn: "DAP 术语下，货物到达买方指定仓库门口但尚未卸货时，风险即转移给买方。",
+                example_vi: "Theo điều kiện DAP, khi hàng đến cửa kho chỉ định của người mua nhưng chưa dỡ xuống, rủi ro đã chuyển sang cho người mua."
+            },
+            {
+                id: "dpu",
+                category: "incoterms",
+                en: "DPU (Delivered at Place Unloaded)",
+                cn: "卸货地交货 (2020新术语)",
+                pinyin: "Xièhuòdì jiāohuò",
+                vi: "Giao tại địa điểm đã dỡ xuống (Thay thế DAT cũ)",
+                explanation_cn: "【任何运输方式】Incoterms 2020 将原来的 DAT 更名为 DPU。这是 11 个术语中**唯一一个要求卖方在指定目的地负责卸货**的术语。货物从抵达的运输工具上卸下并交由买方处置时，风险转移。买方仍负责进口清关及关税。",
+                example_cn: "DPU 是唯一要求卖方承担目的地卸货费用及卸货风险的国际贸易术语。",
+                example_vi: "DPU là điều kiện thương mại quốc tế duy nhất yêu cầu người bán chịu chi phí và rủi ro dỡ hàng tại nơi đến."
+            },
+            {
+                id: "ddp",
+                category: "incoterms",
+                en: "DDP (Delivered Duty Paid)",
+                cn: "完税后交货",
+                pinyin: "Wánshuì hòu jiāohuò",
+                vi: "Giao đã thông quan nhập khẩu / Đã nộp thuế",
+                explanation_cn: "【任何运输方式】卖方承担将货物运至进口国指定目的地的一切风险和费用，包括办理**出口和进口清关手续**，并缴纳出口和进口关税及增值税。货物在指定目的地运输工具上准备好卸货时交货。这是卖方承担义务最大的术语。",
+                example_cn: "DDP 相当于“门到门”完税服务，卖方必须具备进口国清关能力，否则不宜采用。",
+                example_vi: "DDP tương đương dịch vụ giao tận cửa đã nộp thuế, người bán phải có khả năng thông quan tại nước nhập khẩu, nếu không thì không nên dùng."
+            },
+            {
+                id: "fas",
+                category: "incoterms",
+                en: "FAS (Free Alongside Ship)",
+                cn: "船边交货",
+                pinyin: "Chuánbiān jiāohuò",
+                vi: "Giao dọc mạn tàu (Chỉ dùng cho đường biển & thủy nội địa)",
+                explanation_cn: "【仅限海运及内河水运】卖方办理出口清关，并在指定装运港将货物交到买方指定船只的船边（如码头或驳船上）即完成交货。货物交至船边时，风险和费用即转移给买方（买方承担装船费用）。",
+                example_cn: "大宗散装货物有时采用 FAS 术语，卖方只需把货物运到码头船边即可。",
+                example_vi: "Hàng rời khối lượng lớn đôi khi áp dụng điều kiện FAS, người bán chỉ cần đưa hàng tới dọc mạn tàu tại bến cảng."
+            },
+            {
+                id: "fob",
+                category: "incoterms",
+                en: "FOB (Free On Board)",
+                cn: "船上交货",
+                pinyin: "Chuánshàng jiāohuò",
+                vi: "Giao hàng trên tàu (Chỉ dùng cho đường biển & thủy nội địa)",
+                explanation_cn: "【仅限海运及内河水运】卖方办理出口清关，在合同规定的装运港将货物装上买方指派的船只（货物置于船上，不再是旧版的“越过船舷”）即完成交货。货物装上船后，一切风险和主运费均由买方承担。",
+                example_cn: "在 FOB 条件下，由买方负责租船订舱并支付海运费，卖方负责在装运港装船。",
+                example_vi: "Trong điều kiện FOB, người mua chịu trách nhiệm thuê tàu lưu cước và trả cước biển, người bán chịu trách nhiệm xếp hàng lên tàu tại cảng bốc."
+            },
+            {
+                id: "cfr",
+                category: "incoterms",
+                en: "CFR (Cost and Freight)",
+                cn: "成本加运费",
+                pinyin: "Chéngběn jiā yùnfèi",
+                vi: "Tiền hàng và cước phí (Chỉ dùng cho đường biển & thủy nội địa)",
+                explanation_cn: "【仅限海运及内河水运】卖方必须支付将货物运至指定目的港所需的成本和海运费，并在装船后及时通知买方（以便买方办理保险）。但是，货物灭失或损坏的风险在**装运港装上船**时即转移给买方。",
+                example_cn: "CFR 合同中，卖方装船后必须立即向买方发出装船通知（Shipping Advice），否则漏保责任由卖方承担。",
+                example_vi: "Trong hợp đồng CFR, sau khi xếp hàng người bán phải gửi thông báo giao hàng ngay cho người mua, nếu không rủi ro quên mua bảo hiểm thuộc về người bán."
+            },
+            {
+                id: "cif",
+                category: "incoterms",
+                en: "CIF (Cost, Insurance and Freight)",
+                cn: "成本、保险费加运费",
+                pinyin: "Chéngběn, bǎoxiǎnfèi jiā yùnfèi",
+                vi: "Tiền hàng, bảo hiểm và cước phí (Chỉ dùng cho đường biển & thủy nội địa)",
+                explanation_cn: "【仅限海运及内河水运】卖方除承担 CFR 的全部义务外，还必须办理海运货物保险并支付保险费（Incoterms 2020 规定 CIF 默认投保最低险别——协会货物条款 C 险，除非另有约定）。风险同样在装运港货物装上船时转移给买方。",
+                example_cn: "CIF 属于典型的象征性交货（Symbolic Delivery），卖方凭单交货，买方凭单付款。",
+                example_vi: "CIF thuộc hình thức giao hàng tượng trưng điển hình, người bán giao hàng bằng chứng từ, người mua trả tiền dựa trên chứng từ."
+            },
+
+            // --- NHÓM 3: CHỨNG TỪ & THANH TOÁN QUỐC TẾ ---
+            {
+                id: "lc",
+                category: "documents",
+                en: "Letter of Credit (L/C) & Beneficiary",
+                cn: "信用证 / 受益人",
+                pinyin: "Xìnyòngzhèng / Shòuyìrén",
+                vi: "Thư tín dụng (L/C) / Người thụ hưởng (thường là Người bán)",
+                explanation_cn: "信用证（L/C）是银行（开证行）根据进口商（申请人）的请求，向出口商（受益人 Beneficiary）开立的有条件的书面付款保证。只要受益人提交符合信用证条款的单据，银行就必须履行付款责任。",
+                example_cn: "在信用证支付方式下，出口商被称为受益人（Beneficiary），进口商被称为开证申请人（Applicant）。",
+                example_vi: "Trong phương thức thanh toán L/C, nhà xuất khẩu gọi là Người thụ hưởng (Beneficiary), nhà nhập khẩu gọi là Người yêu cầu mở L/C."
+            },
+            {
+                id: "commercial_docs",
+                category: "documents",
+                en: "Commercial Invoice & Packing List",
+                cn: "商业发票 / 装箱单",
+                pinyin: "Shāngyè fāpiào / Zhuāngxiāngdān",
+                vi: "Hóa đơn thương mại / Phiếu đóng gói hàng hóa",
+                explanation_cn: "商业发票（Commercial Invoice）是卖方开立的载明货物名称、数量、单价、总金额及贸易术语的价目清单，是海关征税和结汇的核心单据。装箱单（Packing List）详细列明每件包装内的货物规格、数量、毛重（Gross Weight）、净重（Net Weight）及唛头（Shipping Mark）。",
+                example_cn: "装箱单上必须清楚注明货物的净重（Net Weight）、毛重（Gross Weight）以及外包装唛头。",
+                example_vi: "Trên phiếu đóng gói (Packing List) phải ghi rõ trọng lượng tịnh (Net Weight), trọng lượng cả bì (Gross Weight) và ký mã hiệu bao bì."
+            },
+            {
+                id: "certificates",
+                category: "documents",
+                en: "C/O, Certificate of Quality / Quantity / Inspection",
+                cn: "原产地证书 / 质量证书 / 数量证书 / 检验证明书",
+                pinyin: "Yuánchǎndì zhèngshū / Zhìliàng zhèngshū / Shùliàng zhèngshū / Jiǎnyàn zhèngmíngshū",
+                vi: "Giấy chứng nhận xuất xứ (C/O) / Chất lượng (C/Q) / Số lượng / Giám định",
+                explanation_cn: "原产地证书（Certificate of Origin - C/O）证明货物原产国，用于享受关税优惠（如 Form E, Form D）；质量证书（Certificate of Quality）证明商品品质符合标准；数量证书（Certificate of Quantity）证明货物实际数量；检验证明书（Certificate of Inspection）由权威商检机构签发。",
+                example_cn: "凭借中国-东盟原产地证书（Form E），进口商在清关时可以享受零关税优惠。",
+                example_vi: "Nhờ Giấy chứng nhận xuất xứ Trung Quốc - ASEAN (Form E), nhà nhập khẩu được hưởng ưu đãi thuế suất 0% khi thông quan."
+            },
+            {
+                id: "insurance_contract",
+                category: "documents",
+                en: "Insurance Policy / Sale Contract / Method of Payment",
+                cn: "保险单 / 销售合同 / 付款方式",
+                pinyin: "Bǎoxiǎndān / Xiāoshòu hétong / Fùkuǎn fāngshì",
+                vi: "Đơn bảo hiểm / Hợp đồng mua bán / Phương thức thanh toán",
+                explanation_cn: "保险单（Insurance Policy）是保险公司承保货物运输风险的凭证；销售合同（Sale Contract）或购货合同（Purchase Contract）是买卖双方权利义务的法律依据；付款方式（Method of Payment）常见有汇付（T/T）、托收（D/P, D/A）和信用证（L/C）。",
+                example_cn: "双方在销售合同（Sale Contract）中约定付款方式为 30% 前T/T，70% 见提单副本付款。",
+                example_vi: "Hai bên thỏa thuận trong Hợp đồng mua bán (Sale Contract) phương thức thanh toán là 30% T/T trả trước, 70% trả khi nhận bản sao vận đơn."
+            },
+            {
+                id: "sale_by_sample",
+                category: "documents",
+                en: "Sale by Sample / Name of Goods / Commodity / Quality",
+                cn: "凭样品买卖 / 商品名称 / 商品 / 品质",
+                pinyin: "Píng yàngpǐn mǎimài / Shāngpǐn míngchēng / Pǐnzhì",
+                vi: "Mua bán theo mẫu / Tên hàng hóa / Hàng hóa / Phẩm chất",
+                explanation_cn: "在国际贸易合同条款中，商品的名称（Name of Goods / Commodity）和品质（Quality）是核心条款。表示品质的方法包括凭样品买卖（Sale by Sample，如卖方样品、买方样品、对等样品）和凭说明买卖（规格、等级、标准等）。",
+                example_cn: "服装和工艺品贸易中经常采用凭样品买卖（Sale by Sample），卖方交货品质必须与确认样品完全一致。",
+                example_vi: "Trong thương mại may mặc và thủ công mỹ nghệ thường áp dụng mua bán theo mẫu, chất lượng hàng giao phải khớp hoàn toàn với mẫu đã duyệt."
+            },
+
+            // --- NHÓM 4: ĐÀM PHÁN, KHIẾU NẠI, CÂN BẰNG THƯƠNG MẠI & ICC ---
+            {
+                id: "negotiation_steps",
+                category: "negotiation",
+                en: "Inquiry -> Offer -> Counter-offer -> Acceptance",
+                cn: "询盘 -> 发盘 -> 还盘 -> 接受 (磋商一般程序)",
+                pinyin: "Xúnpán -> Fāpán -> Huánpán -> Jiēshòu",
+                vi: "Hỏi giá -> Chào giá -> Hoàn giá -> Chấp nhận (Quy trình đàm phán)",
+                explanation_cn: "进出口交易磋商的一般程序包括四个环节：询盘（Inquiry，买方或卖方探询交易条件，无约束力）、发盘（Offer，一方提出完整交易条件并愿受约束）、还盘（Counteroffer，受盘人对发盘条件提出修改，构成对原发盘的拒绝并成为新发盘）、接受（Acceptance，无条件同意发盘，合同即告成立）。其中**发盘和接受**是成立合同必不可少的两个基本环节。",
+                example_cn: "收到买方的询盘（Inquiry）后，我方立即发盘，经过两轮还盘（Counteroffer）最终达成一致。",
+                example_vi: "Sau khi nhận được thư hỏi giá (Inquiry) của người mua, bên ta lập tức chào giá, qua hai vòng hoàn giá (Counteroffer) cuối cùng đã đạt được thống nhất."
+            },
+            {
+                id: "claim_settlement",
+                category: "negotiation",
+                en: "Claim / Settlement of Claim / Rejection of Claim / Arbitration / Force Majeure",
+                cn: "索赔 / 理赔 / 拒赔 / 仲裁 / 不可抗力",
+                pinyin: "Suǒpéi / Lǐpéi / Jùpéi / Zhòngcái / Bùkěkànglì",
+                vi: "Khiếu nại đòi bồi thường / Giải quyết bồi thường / Từ chối bồi thường / Trọng tài / Bất khả kháng",
+                explanation_cn: "在国际贸易中，因一方违反合同直接或间接给另一方造成损失，受损方向违约方提出赔偿要求，就是**索赔（Claim）**；违约方接受赔偿要求就是**理赔**；若有足够证据证明非己方责任而不接受赔偿，就是**拒赔**。争议解决常提交**仲裁（Arbitration）**；因自然灾害或战争等**不可抗力（Force Majeure）**导致无法履约可免责。",
+                example_cn: "因货物严重受潮，我方根据检验证书向违约方索赔 100,000 美元；对方核实后同意理赔。",
+                example_vi: "Do hàng bị ẩm mốc nghiêm trọng, bên ta căn cứ chứng thư giám định khiếu nại bên vi phạm 100.000 USD; đối phương xác minh xong đồng ý bồi thường."
+            },
+            {
+                id: "trade_balance",
+                category: "negotiation",
+                en: "Trade Balance / Trade Surplus / Trade Deficit",
+                cn: "贸易平衡 / 贸易顺差 (出超) / 贸易逆差 (入超/贸易赤字)",
+                pinyin: "Màoyì pínghéng / Màoyì shùnchā / Màoyì nìchā",
+                vi: "Cán cân thương mại cân bằng / Thặng dư thương mại (Xuất siêu) / Thâm hụt thương mại (Nhập siêu)",
+                explanation_cn: "贸易不失衡即“贸易平衡”（Trade Balance），指一国在一定时期内出口总额等于进口总额。贸易失衡分两种：(1) 贸易顺差（Trade Surplus），又称“出超”，即出口总额大于进口总额；(2) 贸易逆差（Trade Deficit），又称“入超”或“贸易赤字”，即进口总额大于出口总额。",
+                example_cn: "近年来越南出口总额持续大于进口总额，保持着稳定的贸易顺差（出超）。",
+                example_vi: "Những năm gần đây tổng kim ngạch xuất khẩu của Việt Nam liên tục lớn hơn nhập khẩu, duy trì mức thặng dư thương mại (xuất siêu) ổn định."
+            },
+            {
+                id: "icc_org",
+                category: "negotiation",
+                en: "International Chamber of Commerce (ICC)",
+                cn: "国际商会",
+                pinyin: "Guójì shānghuì",
+                vi: "Phòng Thương mại Quốc tế (ICC - Trụ sở tại Paris)",
+                explanation_cn: "ICC 是国际商会的英文缩写，成立于1919年，总部设在法国巴黎，是世界上重要的民间经贸组织。其核心工作是制定国际经贸领域的规则和惯例（如《Incoterms 2020》、《跟单信用证统一惯例 UCP 600》等）并向全世界商界推广。",
+                example_cn: "负责制定和修订《国际贸易术语解释通则》（Incoterms）的权威组织是国际商会（ICC）。",
+                example_vi: "Tổ chức chịu trách nhiệm xây dựng và sửa đổi Quy tắc Incoterms là Phòng Thương mại Quốc tế (ICC)."
+            },
+            {
+                id: "packaging_rules",
+                category: "negotiation",
+                en: "Export Packaging Requirements (Sea / Rail / Air)",
+                cn: "不同运输方式对外包装的要求 (海运 / 铁路 / 空运)",
+                pinyin: "Wàibāozhuāng yāoqiú",
+                vi: "Yêu cầu bao bì ngoài theo phương thức vận tải (Biển / Sắt / Hàng không)",
+                explanation_cn: "国际贸易商品一般需经过长途运输，外包装必须结实、科学以减少损失。不同运输方式要求不同：(1) 海运包装要求**结实**（防潮、防挤压）；(2) 铁路运输包装要求**不怕震动**；(3) 空运包装要求**轻便**（以节省按重量计算的空运费）。",
+                example_cn: "海运包装要求结实，铁路运输包装要求不怕震动，而空运包装则要求轻便。",
+                example_vi: "Bao bì đường biển yêu cầu chắc chắn, bao bì đường sắt yêu cầu chịu được rung lắc, còn bao bì đường hàng không yêu cầu gọn nhẹ."
+            }
+        ];
+
+        // =========================================================================
+        // 2. DỮ LIỆU BÀI TẬP ÔN LUYỆN TOÀN DIỆN (PHỦ KÍN 17 MỤC ĐỀ CƯƠNG & UNIT 4)
+        // =========================================================================
+        
+        // Dạng 1: Trắc nghiệm kiến thức toàn diện (20 câu)
+        const mcqQuestions = [
+            {
+                q: "Câu 1: Trong vận tải container đường biển, thuật ngữ 'CY-CY' (集装箱堆场交接) có nghĩa là gì?",
+                options: [
+                    "A. Giao từ kho của người bán đến kho của người mua (Door to Door)",
+                    "B. Giao từ bãi container cảng xếp hàng (POL) đến bãi container cảng dỡ hàng (POD) — phổ biến cho hàng FCL",
+                    "C. Giao từ trạm đóng hàng lẻ (CFS) đến bãi container (CY)",
+                    "D. Giao từ bãi container đến trạm đóng hàng lẻ (CY-CFS)"
+                ],
+                ans: 1,
+                explain: "CY (Container Yard - 集装箱堆场). CY-CY (场到场) là phương thức giao nhận phổ biến nhất cho hàng nguyên container (FCL), hãng tàu chịu trách nhiệm từ khi nhận container tại bãi cảng đi (POL) đến bãi cảng đến (POD)."
+            },
+            {
+                q: "Câu 2: Khi Thư tín dụng (L/C) quy định '不准转船' (Transshipment not allowed), người bán bắt buộc phải lấy chứng từ nào để xuất trình ngân hàng thanh toán?",
+                options: [
+                    "A. House Airway Bill (HAWB - 航空分运单)",
+                    "B. Direct Bill of Lading (Direct B/L - 直达提单)",
+                    "C. Charter Party B/L (租船提单)",
+                    "D. Stale B/L (过期提单)"
+                ],
+                ans: 1,
+                explain: "Direct Bill of Lading (直达提单) là vận đơn đường biển cấp cho hàng hóa đi thẳng từ cảng xếp (POL) tới cảng dỡ (POD) trên cùng một con tàu mà không chuyển tải dọc đường."
+            },
+            {
+                q: "Câu 3: Trong vận tải hàng không, vận đơn chủ do hãng hàng không phát hành và vận đơn nhà do đại lý giao nhận (Forwarder) phát hành lần lượt viết tắt là gì?",
+                options: [
+                    "A. HAWB và MAWB",
+                    "B. MAWB và HAWB",
+                    "C. B/L và AWB",
+                    "D. CY và CFS"
+                ],
+                ans: 1,
+                explain: "主单 (Master Airway Bill - MAWB) do hãng hàng không ký phát; 分单 (House Airway Bill - HAWB) do đại lý giao nhận (货代) ký phát."
+            },
+            {
+                q: "Câu 4: Tổ chức nào chịu trách nhiệm xây dựng và sửa đổi 'Quy tắc giải thích điều kiện thương mại quốc tế - INCOTERMS' (10 năm sửa đổi 1 lần)?",
+                options: [
+                    "A. WTO (Tổ chức Thương mại Thế giới)",
+                    "B. IMO (Tổ chức Hàng hải Quốc tế)",
+                    "C. ICC (International Chamber of Commerce - 国际商会, trụ sở tại Paris)",
+                    "D. FIATA (Liên đoàn các Hiệp hội Giao nhận Quốc tế)"
+                ],
+                ans: 2,
+                explain: "ICC (国际商会 - Phòng Thương mại Quốc tế), thành lập năm 1919 tại Paris, là cơ quan ban hành Incoterms và UCP 600."
+            },
+            {
+                q: "Câu 5: Theo Incoterms® 2020, tổng cộng có bao nhiêu điều kiện thương mại và được chia thành mấy nhóm phương thức vận tải?",
+                options: [
+                    "A. 11 điều kiện: 7 điều kiện cho mọi phương thức vận tải và 4 điều kiện chỉ dùng cho đường biển & thủy nội địa",
+                    "B. 13 điều kiện: 6 điều kiện đường bộ và 7 điều kiện đường biển",
+                    "C. 11 điều kiện: 4 điều kiện cho mọi phương thức vận tải và 7 điều kiện cho đường biển",
+                    "D. 10 điều kiện: chia đều cho đường biển và đường hàng không"
+                ],
+                ans: 0,
+                explain: "Incoterms 2020 gồm 11 điều kiện: 7 điều kiện mọi phương thức (EXW, FCA, CPT, CIP, DAP, DPU, DDP) và 4 điều kiện đường biển/thủy nội địa (FAS, FOB, CFR, CIF)."
+            },
+            {
+                q: "Câu 6: Theo Incoterms® 2020, điều kiện nào duy nhất buộc NGƯỜI MUA phải chịu trách nhiệm và chi phí làm thủ tục thông quan xuất khẩu?",
+                options: [
+                    "A. FCA (货交承运人)",
+                    "B. FOB (船上交货)",
+                    "C. EXW (Ex Works - 工厂交货)",
+                    "D. FAS (船边交货)"
+                ],
+                ans: 2,
+                explain: "Trong EXW (工厂交货), người bán chỉ đặt hàng tại xưởng/kho của mình. Người mua tự bốc hàng lên xe và tự làm thủ tục thông quan xuất khẩu."
+            },
+            {
+                q: "Câu 7: Trong Incoterms® 2020, điều kiện nào người bán chịu nghĩa vụ ÍT NHẤT và điều kiện nào người bán chịu nghĩa vụ NHIỀU NHẤT?",
+                options: [
+                    "A. Ít nhất: FOB / Nhiều nhất: CIF",
+                    "B. Ít nhất: EXW / Nhiều nhất: DDP",
+                    "C. Ít nhất: FCA / Nhiều nhất: DPU",
+                    "D. Ít nhất: EXW / Nhiều nhất: DAP"
+                ],
+                ans: 1,
+                explain: "EXW (工厂交货) người bán chịu nghĩa vụ tối thiểu; DDP (完税后交货) người bán chịu mọi chi phí, rủi ro, thông quan xuất - nhập khẩu và nộp thuế nhập khẩu tới tận nơi đến."
+            },
+            {
+                q: "Câu 8: Điều kiện nào trong Incoterms® 2020 là điều kiện DUY NHẤT yêu cầu người bán phải chịu trách nhiệm và rủi ro DỠ HÀNG xuống khỏi phương tiện vận tải tại nơi đến?",
+                options: [
+                    "A. DAP (目的地交货)",
+                    "B. DDP (完税后交货)",
+                    "C. DPU (Delivered at Place Unloaded - 卸货地交货)",
+                    "D. CIP (运费和保险费付至)"
+                ],
+                ans: 2,
+                explain: "DPU (thay thế DAT từ năm 2020) là điều kiện duy nhất bắt buộc người bán phải dỡ hàng tại địa điểm đến quy định."
+            },
+            {
+                q: "Câu 9: Trong Incoterms® 2020, các điều kiện thuộc nhóm 'Cước phí chính CHƯA trả' (主要运费未付) và 'Cước phí chính ĐÃ trả' (主要运费已付) là gì?",
+                options: [
+                    "A. Chưa trả: Nhóm E, F (EXW, FCA, FAS, FOB) | Đã trả: Nhóm C, D (CPT, CIP, CFR, CIF, DAP, DPU, DDP)",
+                    "B. Chưa trả: Nhóm C, D | Đã trả: Nhóm E, F",
+                    "C. Chưa trả: FOB, CIF | Đã trả: CFR, EXW",
+                    "D. Tất cả đều do người mua trả cước chính"
+                ],
+                ans: 0,
+                explain: "Nhóm E và F (EXW, FCA, FAS, FOB) người mua tự thuê vận tải chặng chính nên cước chính chưa trả; Nhóm C và D người bán trả cước vận tải đến nơi quy định."
+            },
+            {
+                q: "Câu 10: Trong bảng nghĩa vụ A1–A10 (Người bán) và B1–B10 (Người mua) của Incoterms 2020, cặp nghĩa vụ số 5 (A5/B5) và số 6 (A6/B6) quy định về nội dung gì?",
+                options: [
+                    "A. Giao hàng (A4) và Nhận hàng (B4)",
+                    "B. Chuyển giao rủi ro (风险转移 - A5/B5) và Phân chia chi phí (费用划分 - A6/B6)",
+                    "C. Giấy phép xuất nhập khẩu (A2/B2)",
+                    "D. Đóng gói và ký mã hiệu (A9/B9)"
+                ],
+                ans: 1,
+                explain: "Theo bảng 1-2 đề cương: A4/B4 là Giao/Nhận hàng; A5/B5 là Chuyển giao rủi ro (风险转移); A6/B6 là Phân chia chi phí (费用划分)."
+            },
+            {
+                q: "Câu 11: Quy trình đàm phán giao dịch nhập khẩu/xuất khẩu thông thường (进口磋商的一般程序) gồm 4 bước theo đúng trình tự nào?",
+                options: [
+                    "A. 发盘 (Offer) -> 询盘 (Inquiry) -> 接受 (Acceptance) -> 还盘 (Counteroffer)",
+                    "B. 询盘 (Inquiry) -> 发盘 (Offer) -> 还盘 (Counteroffer) -> 接受 (Acceptance)",
+                    "C. 还盘 (Counteroffer) -> 询盘 (Inquiry) -> 发盘 (Offer) -> 接受 (Acceptance)",
+                    "D. 接受 (Acceptance) -> 发盘 (Offer) -> 询盘 (Inquiry) -> 还盘 (Counteroffer)"
+                ],
+                ans: 1,
+                explain: "Quy trình chuẩn: Hỏi giá (询盘 - Inquiry) -> Chào giá (发盘 - Offer) -> Hoàn giá (还盘 - Counteroffer) -> Chấp nhận (接受 - Acceptance)."
+            },
+            {
+                q: "Câu 12: Khi tổng kim ngạch xuất khẩu của một quốc gia LỚN HƠN tổng kim ngạch nhập khẩu (出口总额 > 进口总额), tiếng Trung gọi trạng thái này là gì?",
+                options: [
+                    "A. 贸易逆差 / 入超 (Thâm hụt thương mại / Nhập siêu)",
+                    "B. 贸易顺差 / 出超 (Thặng dư thương mại / Xuất siêu)",
+                    "C. 贸易平衡 (Cán cân thương mại cân bằng)",
+                    "D. 贸易赤字 (Thâm hụt cán cân)"
+                ],
+                ans: 1,
+                explain: "Xuất khẩu > Nhập khẩu gọi là 贸易顺差 (Trade Surplus) hay 出超 (Xuất siêu). Ngược lại Nhập khẩu > Xuất khẩu gọi là 贸易逆差 (Trade Deficit), 入超 hoặc 贸易赤字."
+            },
+            {
+                q: "Câu 13: Phân biệt chính xác giữa '索赔' (Claim), '理赔' và '拒赔' trong nghiệp vụ ngoại thương?",
+                options: [
+                    "A. 索赔 là bên bị thiệt hại đòi bồi thường; 理赔 là bên vi phạm chấp nhận bồi thường; 拒赔 là có đủ bằng chứng không phải lỗi mình nên từ chối bồi thường",
+                    "B. 索赔 là từ chối bồi thường; 理赔 là đi kiện ra tòa",
+                    "C. 索赔 và 拒赔 đều do hãng bảo hiểm thực hiện",
+                    "D. 理赔 là người mua đòi tiền người bán"
+                ],
+                ans: 0,
+                explain: "Theo mục 17 đề cương: Bên bị tổn thất đòi bên vi phạm bồi thường là 索赔; bên vi phạm chấp nhận yêu cầu bồi thường là 理赔; có đủ chứng cứ chứng minh không phải trách nhiệm của mình và từ chối bồi thường là 拒赔."
+            },
+            {
+                q: "Câu 14: Thuật ngữ tiếng Anh nào tương ứng với 'Beneficiary' (受益人) trong thanh toán bằng Thư tín dụng (L/C)?",
+                options: [
+                    "A. Ngân hàng mở L/C (Issuing Bank)",
+                    "B. Người xuất khẩu / Người bán được hưởng tiền thanh toán từ L/C",
+                    "C. Người nhập khẩu mở L/C (Applicant)",
+                    "D. Công ty giám định hàng hóa"
+                ],
+                ans: 1,
+                explain: "Beneficiary (受益人 - Người thụ hưởng) là người bán/nhà xuất khẩu được chỉ định nhận tiền thanh toán khi xuất trình bộ chứng từ phù hợp L/C."
+            },
+            {
+                q: "Câu 15: Sự khác biệt cốt lõi về điểm chuyển giao RỦI RO và CHI PHÍ giữa CFR/CIF với DAP là gì?",
+                options: [
+                    "A. CFR/CIF chuyển rủi ro tại cảng bốc (khi hàng xếp lên tàu), còn DAP chuyển rủi ro tại nơi đến quy định ở nước nhập khẩu",
+                    "B. CFR/CIF chuyển rủi ro tại cảng dỡ, còn DAP chuyển tại xưởng người bán",
+                    "C. Cả hai đều chuyển rủi ro khi hàng tới kho người mua",
+                    "D. CFR/CIF người bán không trả cước biển, còn DAP người bán trả cước"
+                ],
+                ans: 0,
+                explain: "CFR và CIF thuộc nhóm C (điểm phân chia chi phí ở cảng đến, nhưng điểm chuyển giao rủi ro ngay tại cảng xếp hàng khi hàng lên tàu). DAP thuộc nhóm D (cả chi phí và rủi ro đều chuyển giao tại điểm đến)."
+            }
+        ];
+
+        // Dạng 2: Điền từ tiếng Trung theo câu mẫu đề cương (Mục 17)
+        const fillBlankQuestions = [
+            {
+                id: "fb1",
+                sentenceBefore: "1. 您 ",
+                sentenceAfter: " 我们公司的产品有什么要求？",
+                hint: "Giới từ biểu thị đối tượng (Gợi ý: 对)",
+                answer: "对",
+                fullMeaning: "Ngài có yêu cầu gì đối với sản phẩm của công ty chúng tôi?"
+            },
+            {
+                id: "fb2",
+                sentenceBefore: "2. 我们公司 ",
+                sentenceAfter: " 北京市中心。",
+                hint: "Động từ mang nghĩa 'tọa lạc tại / nằm ở' (Gợi ý: 位于)",
+                answer: "位于",
+                fullMeaning: "Công ty chúng tôi tọa lạc tại trung tâm thành phố Bắc Kinh."
+            },
+            {
+                id: "fb3",
+                sentenceBefore: "3. 为了大家的友谊，",
+                sentenceAfter: " ！",
+                hint: "Lời chúc nâng ly trong tiệc chiêu đãi đối tác (Gợi ý: 干杯)",
+                answer: "干杯",
+                fullMeaning: "Vì tình hữu nghị của tất cả mọi người, cạn ly!"
+            },
+            {
+                id: "fb4",
+                sentenceBefore: "4. 这种优质大米 ",
+                sentenceAfter: " 泰国和越南。",
+                hint: "Động từ mang nghĩa 'có xuất xứ từ / sản xuất tại' (Gợi ý: 产于)",
+                answer: "产于",
+                fullMeaning: "Loại gạo chất lượng cao này có xuất xứ từ Thái Lan và Việt Nam."
+            },
+            {
+                id: "fb5",
+                sentenceBefore: "5. 不同运输方式对外包装的要求不同：海运包装要求 ",
+                sentenceAfter: "，铁路运输包装要求不怕震动，空运包装要求轻便。",
+                hint: "Tính từ yêu cầu của bao bì đường biển: chắc chắn (Gợi ý: 结实)",
+                answer: "结实",
+                fullMeaning: "Bao bì đường biển yêu cầu chắc chắn, bao bì đường sắt yêu cầu không sợ rung lắc, bao bì đường hàng không yêu cầu gọn nhẹ."
+            },
+            {
+                id: "fb6",
+                sentenceBefore: "6. 空运因为运费按重量计算，所以空运外包装要求 ",
+                sentenceAfter: "。",
+                hint: "Tính từ yêu cầu của bao bì hàng không: gọn nhẹ (Gợi ý: 轻便)",
+                answer: "轻便",
+                fullMeaning: "Vận tải hàng không tính cước theo trọng lượng nên bao bì ngoài yêu cầu gọn nhẹ."
+            },
+            {
+                id: "fb7",
+                sentenceBefore: "7. 受损方向违约方提出赔偿要求，就是 ",
+                sentenceAfter: "；违约方接受赔偿要求就是理赔。",
+                hint: "Thuật ngữ: khiếu nại đòi bồi thường (Gợi ý: 索赔)",
+                answer: "索赔",
+                fullMeaning: "Bên bị thiệt hại đưa ra yêu cầu bồi thường với bên vi phạm gọi là khiếu nại (索赔); bên vi phạm chấp nhận bồi thường gọi là giải quyết bồi thường (理赔)."
+            },
+            {
+                id: "fb8",
+                sentenceBefore: "8. 如果有足够的证据证明不是自己的责任，不接受赔偿要求就是 ",
+                sentenceAfter: "。",
+                hint: "Thuật ngữ: từ chối bồi thường (Gợi ý: 拒赔)",
+                answer: "拒赔",
+                fullMeaning: "Nếu có đủ bằng chứng chứng minh không phải trách nhiệm của mình, không chấp nhận yêu cầu bồi thường gọi là từ chối bồi thường (拒赔)."
+            }
+        ];
+
+        // Dạng 3: Ghép thẻ thuật ngữ 3 ngôn ngữ (Từ mục 3, 11, 16 đề cương)
+        const matchingPairs = [
+            { id: "m1", en: "Beneficiary", cn_vi: "受益人 — Người thụ hưởng (L/C)" },
+            { id: "m2", en: "Commercial Invoice", cn_vi: "商业发票 — Hóa đơn thương mại" },
+            { id: "m3", en: "Packing List", cn_vi: "装箱单 — Phiếu đóng gói hàng hóa" },
+            { id: "m4", en: "Certificate of Origin (C/O)", cn_vi: "原产地证书 — Giấy chứng nhận xuất xứ" },
+            { id: "m5", en: "Certificate of Inspection", cn_vi: "检验证明书 — Giấy chứng nhận giám định" },
+            { id: "m6", en: "Force Majeure", cn_vi: "不可抗力 — Trường hợp bất khả kháng" },
+            { id: "m7", en: "Arbitration", cn_vi: "仲裁 — Trọng tài thương mại" },
+            { id: "m8", en: "Sale by Sample", cn_vi: "凭样品买卖 — Mua bán theo mẫu" },
+            { id: "m9", en: "Gross Weight / Net Weight", cn_vi: "毛重 / 净重 — Trọng lượng cả bì / Trọng lượng tịnh" },
+            { id: "m10", en: "Counteroffer", cn_vi: "还盘 — Hoàn giá (Trả giá lại)" }
+        ];
+
+        // Dạng 4: Tình huống thực tế Incoterms 2020 (Từ Unit 4 PDF)
+        const caseStudies = [
+            {
+                id: "c1",
+                title: "Tình huống 1: Hàng container xuất khẩu từ Cảng Cát Lái (TP.HCM) đi Thượng Hải",
+                scenario: "Công ty Việt Nam bán 2 container hàng may mặc cho đối tác Trung Quốc. Hai bên thỏa thuận người bán làm thủ tục xuất khẩu, giao container cho hãng tàu do người mua chỉ định tại bãi CY Cát Lái (chưa xếp lên tàu). Người mua chịu cước biển và rủi ro từ lúc giao tại bãi CY. Theo Incoterms 2020, nên chọn điều kiện nào tối ưu nhất?",
+                options: [
+                    "FOB Cát Lái (船上交货)",
+                    "FCA Cát Lái (货交承运人)",
+                    "CIF Thượng Hải (成本、保险费加运费)",
+                    "EXW Nhà máy (工厂交货)"
+                ],
+                correct: 1,
+                reason: "Với hàng container giao tại bãi CY trước khi xếp lên tàu, ICC khuyến nghị dùng FCA (货交承运人). Nếu dùng FOB, người bán vẫn chịu rủi ro cho đến khi container nằm yên trên tàu dù đã mất quyền kiểm soát tại bãi CY."
+            },
+            {
+                id: "c2",
+                title: "Tình huống 2: Hợp đồng CIF Hải Phòng — Rủi ro chìm tàu giữa biển",
+                scenario: "Công ty A (Trung Quốc) bán lô thép cho Công ty B (Việt Nam) theo điều kiện CIF Cảng Hải Phòng (Incoterms 2020). Hàng đã được xếp an toàn lên tàu tại cảng Thượng Hải và có vận đơn sạch. Trên đường đi, tàu gặp bão lớn làm hư hại 30% lô hàng. Ai là người gánh chịu rủi ro này và đi đòi bảo hiểm?",
+                options: [
+                    "Công ty A (Người bán) vì CIF ghi tên Cảng Hải Phòng",
+                    "Công ty B (Người mua) vì rủi ro chuyển giao ngay khi hàng xếp lên tàu tại cảng bốc; Công ty B cầm đơn bảo hiểm do A mua để đòi bồi thường từ công ty bảo hiểm",
+                    "Hãng tàu chịu toàn bộ bất kể thiên tai",
+                    "Hợp đồng tự động hủy bỏ"
+                ],
+                correct: 1,
+                reason: "Trong CIF, điểm phân chia CHI PHÍ là cảng đến (Hải Phòng), nhưng điểm chuyển giao RỦI RO là tại cảng xếp hàng (Thượng Hải) ngay khi hàng lên tàu. Người mua chịu rủi ro trên biển và sử dụng chứng thư bảo hiểm đã được người bán mua sẵn để khiếu nại bảo hiểm."
+            },
+            {
+                id: "c3",
+                title: "Tình huống 3: Giao máy móc công nghiệp nặng tới tận nhà máy người mua và hạ hàng xuống đất",
+                scenario: "Nhà xuất khẩu Đức bán một dây chuyền máy CNC cho nhà máy tại Bình Dương, Việt Nam. Hợp đồng quy định người bán chịu mọi chi phí vận chuyển quốc tế, thuê xe cẩu dỡ máy từ xe container đặt an toàn xuống nền xưởng của người mua tại Bình Dương; riêng thủ tục hải quan nhập khẩu và thuế nhập khẩu do người mua tự làm. Điều kiện nào phù hợp?",
+                options: [
+                    "DAP Bình Dương (目的地交货)",
+                    "DDP Bình Dương (完税后交货)",
+                    "DPU Bình Dương (卸货地交货)",
+                    "CIP Tân Sơn Nhất (运费和保险费付至)"
+                ],
+                correct: 2,
+                reason: "DPU (Delivered at Place Unloaded - 卸货地交货) là điều kiện duy nhất bắt buộc người bán phải dỡ hàng xuống khỏi phương tiện vận tải tại nơi đến, trong khi người mua vẫn tự lo thông quan nhập khẩu và nộp thuế nhập khẩu."
+            },
+            {
+                id: "c4",
+                title: "Tình huống 4: Lô hàng mẫu khẩn cấp gửi chuyển phát nhanh hàng không",
+                scenario: "Nhà xuất khẩu tại Hà Nội bán lô linh kiện điện tử cho khách tại Thâm Quyến, gửi bằng đường hàng không. Người bán trả cước hàng không tới sân bay Thâm Quyến và mua bảo hiểm mọi rủi ro (ICC A) cho lô hàng. Rủi ro chuyển giao cho người mua ngay khi người bán giao hàng cho hãng hàng không tại Nội Bài. Đây là điều kiện gì?",
+                options: [
+                    "CIF Sân bay Thâm Quyến",
+                    "CIP Sân bay Thâm Quyến (运费和保险费付至)",
+                    "CPT Sân bay Thâm Quyến (运费付至)",
+                    "CFR Sân bay Thâm Quyến"
+                ],
+                correct: 1,
+                reason: "Vận tải hàng không không được dùng CIF/CFR (chỉ dùng cho đường biển/thủy nội địa). Vì người bán trả cả cước vận chuyển và mua bảo hiểm mọi rủi ro, điều kiện chuẩn xác là CIP (Carriage and Insurance Paid To)."
+            }
+        ];
+
+        // =========================================================================
+        // 3. QUẢN LÝ TRẠNG THÁI & RENDER GIAO DIỆN
+        // =========================================================================
+        let currentCategory = 'all';
+        let currentSearch = '';
+        let currentQuizMode = 'mcq';
+        let score = 0;
+        let answeredQuestions = new Set();
+
+        // State cho phần ghép thẻ (Matching)
+        let selectedLeftCard = null;
+        let matchedIds = new Set();
+        let shuffledRightList = [];
+
+        // Khởi tạo ứng dụng
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            document.getElementById('total-terms-count').textContent = termsData.length;
+            const totalQ = mcqQuestions.length + fillBlankQuestions.length + matchingPairs.length + caseStudies.length;
+            document.getElementById('total-quiz-count').textContent = totalQ;
+            updateScoreUI();
+
+            renderTerms();
+            initMatchingGame();
+            renderQuiz();
+
+            // Sự kiện tìm kiếm
+            document.getElementById('search-input').addEventListener('input', (e) => {
+                currentSearch = e.target.value.trim().toLowerCase();
+                renderTerms();
+            });
+
+            // Sự kiện lọc danh mục
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.cat-btn').forEach(b => {
+                        b.classList.remove('bg-blue-600', 'text-white');
+                        b.classList.add('bg-white', 'text-slate-600', 'border', 'border-slate-200');
+                    });
+                    btn.classList.remove('bg-white', 'text-slate-600', 'border', 'border-slate-200');
+                    btn.classList.add('bg-blue-600', 'text-white');
+                    currentCategory = btn.getAttribute('data-cat');
+                    renderTerms();
+                });
+            });
+        });
+
+        // Chuyển tab trên màn hình nhỏ (Mobile/Tablet)
+        function switchMobileTab(side) {
+            const leftPanel = document.getElementById('left-panel');
+            const rightPanel = document.getElementById('right-panel');
+            const btnLeft = document.getElementById('tab-btn-left');
+            const btnRight = document.getElementById('tab-btn-right');
+
+            if (side === 'left') {
+                leftPanel.classList.remove('hidden');
+                leftPanel.classList.add('flex');
+                rightPanel.classList.add('hidden');
+                rightPanel.classList.remove('flex');
+
+                btnLeft.classList.add('bg-white', 'text-blue-600', 'shadow-sm');
+                btnLeft.classList.remove('text-slate-600');
+                btnRight.classList.remove('bg-white', 'text-blue-600', 'shadow-sm');
+                btnRight.classList.add('text-slate-600');
+            } else {
+                rightPanel.classList.remove('hidden');
+                rightPanel.classList.add('flex');
+                leftPanel.classList.add('hidden');
+                leftPanel.classList.remove('flex');
+
+                btnRight.classList.add('bg-white', 'text-blue-600', 'shadow-sm');
+                btnRight.classList.remove('text-slate-600');
+                btnLeft.classList.remove('bg-white', 'text-blue-600', 'shadow-sm');
+                btnLeft.classList.add('text-slate-600');
+            }
+        }
+
+        // Hiển thị thông báo nhỏ (Toast)
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-msg').textContent = msg;
+            box.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                box.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
+        }
+
+        // Cập nhật điểm số
+        function updateScoreUI() {
+            const totalQ = mcqQuestions.length + fillBlankQuestions.length + matchingPairs.length + caseStudies.length;
+            document.getElementById('score-badge').textContent = `Điểm: ${score} / ${totalQ}`;
+        }
+
+        function addScore(qKey) {
+            if (!answeredQuestions.has(qKey)) {
+                answeredQuestions.add(qKey);
+                score++;
+                updateScoreUI();
+            }
+        }
+
+        // =========================================================================
+        // 4. RENDER CỘT TRÁI: DANH SÁCH THUẬT NGỮ ANH - TRUNG - VIỆT
+        // =========================================================================
+        function renderTerms() {
+            const container = document.getElementById('terms-container');
+            const filtered = termsData.filter(item => {
+                const matchCat = currentCategory === 'all' || item.category === currentCategory;
+                const searchBlob = `${item.en} ${item.cn} ${item.pinyin} ${item.vi} ${item.explanation_cn}`.toLowerCase();
+                const matchText = !currentSearch || searchBlob.includes(currentSearch);
+                return matchCat && matchText;
+            });
+
+            document.getElementById('filtered-count').textContent = `${filtered.length} mục`;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 text-slate-400">
+                        <i data-lucide="search-x" class="w-10 h-10 mx-auto mb-2 opacity-50"></i>
+                        <p class="text-sm">Không tìm thấy thuật ngữ phù hợp với từ khóa.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            const catLabels = {
+                incoterms: { text: "Incoterms 2020", color: "bg-amber-50 text-amber-700 border-amber-200" },
+                logistics: { text: "Vận tải & CY/B/L", color: "bg-sky-50 text-sky-700 border-sky-200" },
+                documents: { text: "Chứng từ & L/C", color: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+                negotiation: { text: "Đàm phán & ICC", color: "bg-purple-50 text-purple-700 border-purple-200" }
+            };
+
+            container.innerHTML = filtered.map(item => {
+                const badge = catLabels[item.category] || { text: "Chuyên ngành", color: "bg-slate-100 text-slate-700" };
+                return `
+                <article class="p-4 rounded-xl border border-slate-200 hover:border-blue-300 bg-white shadow-xs transition group">
+                    <!-- Hàng 1: Nhãn danh mục & Tiếng Anh -->
+                    <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
+                        <div>
+                            <span class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-md border ${badge.color} mb-1.5">
+                                ${badge.text}
+                            </span>
+                            <h3 class="text-base font-bold text-blue-900 group-hover:text-blue-600 transition">
+                                ${item.en}
+                            </h3>
+                        </div>
+                        <button onclick="copyTermText('${item.en} - ${item.cn}')" class="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition" title="Sao chép thuật ngữ">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- Hàng 2: Tiếng Trung + Pinyin & Tiếng Việt -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3 bg-slate-50 p-2.5 rounded-lg border border-slate-100">
+                        <div>
+                            <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block">Tiếng Trung (中文)</span>
+                            <span class="text-base font-bold text-rose-700 chinese-text">${item.cn}</span>
+                            <span class="text-xs text-slate-500 block italic">${item.pinyin}</span>
+                        </div>
+                        <div class="sm:border-l sm:border-slate-200 sm:pl-3">
+                            <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block">Tiếng Việt</span>
+                            <span class="text-sm font-semibold text-slate-800">${item.vi}</span>
+                        </div>
+                    </div>
+
+                    <!-- Hàng 3: Giải thích cặn kẽ bằng tiếng Trung -->
+                    <div class="mb-3">
+                        <div class="text-xs font-bold text-slate-700 mb-1 flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                            <span>详细解释 (Giải thích cặn kẽ):</span>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed chinese-text bg-rose-50/40 p-2.5 rounded-lg border border-rose-100/80">
+                            ${item.explanation_cn}
+                        </p>
+                    </div>
+
+                    <!-- Hàng 4: Ví dụ thực tế (Song ngữ Trung - Việt) -->
+                    <div class="bg-blue-50/50 p-2.5 rounded-lg border border-blue-100/80 text-xs space-y-1">
+                        <div class="font-bold text-blue-800 flex items-center gap-1">
+                            <i data-lucide="lightbulb" class="w-3.5 h-3.5 text-amber-500"></i>
+                            <span>例句 (Ví dụ thực tế):</span>
+                        </div>
+                        <p class="text-slate-800 font-medium chinese-text leading-relaxed">“${item.example_cn}”</p>
+                        <p class="text-slate-600 italic">→ ${item.example_vi}</p>
+                    </div>
+                </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function copyTermText(text) {
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast(`Đã sao chép: ${text}`);
+        }
+
+        // =========================================================================
+        // 5. RENDER CỘT PHẢI: 4 DẠNG BÀI TẬP ÔN LUYỆN
+        // =========================================================================
+        function switchQuizMode(mode) {
+            currentQuizMode = mode;
+            document.querySelectorAll('.qtab-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+                btn.classList.add('bg-white', 'text-slate-600', 'border', 'border-slate-200');
+            });
+            const activeBtn = document.getElementById(`qtab-${mode}`);
+            activeBtn.classList.remove('bg-white', 'text-slate-600', 'border', 'border-slate-200');
+            activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+
+            renderQuiz();
+        }
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            if (currentQuizMode === 'mcq') {
+                renderMCQ(container);
+            } else if (currentQuizMode === 'fill') {
+                renderFillBlanks(container);
+            } else if (currentQuizMode === 'match') {
+                renderMatchingGame(container);
+            } else if (currentQuizMode === 'case') {
+                renderCaseStudies(container);
+            }
+            lucide.createIcons();
+        }
+
+        // --- DẠNG 1: TRẮC NGHIỆM TỔNG HỢP ---
+        function renderMCQ(container) {
+            container.innerHTML = `
+                <div class="bg-indigo-50/60 border border-indigo-100 rounded-xl p-3 text-xs text-indigo-900">
+                    <strong>Hướng dẫn:</strong> Chọn đáp án đúng nhất cho từng câu hỏi dưới đây. Hệ thống sẽ chấm điểm và hiển thị giải thích chi tiết ngay lập tức.
+                </div>
+                ${mcqQuestions.map((item, idx) => `
+                    <div class="p-4 rounded-xl border border-slate-200 bg-white space-y-3" id="mcq-card-${idx}">
+                        <p class="text-sm font-bold text-slate-900 leading-snug">${item.q}</p>
+                        <div class="space-y-2">
+                            ${item.options.map((opt, optIdx) => `
+                                <button onclick="checkMCQ(${idx}, ${optIdx})" id="mcq-${idx}-opt-${optIdx}"
+                                    class="w-full text-left px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-700 hover:bg-slate-50 hover:border-indigo-300 transition flex items-center justify-between gap-2">
+                                    <span>${opt}</span>
+                                    <span class="status-icon"></span>
+                                </button>
+                            `).join('')}
+                        </div>
+                        <div id="mcq-exp-${idx}" class="hidden p-3 rounded-xl text-xs leading-relaxed"></div>
+                    </div>
+                `).join('')}
+            `;
+        }
+
+        function checkMCQ(qIdx, selectedIdx) {
+            const item = mcqQuestions[qIdx];
+            const expBox = document.getElementById(`mcq-exp-${qIdx}`);
+            
+            // Reset style các nút trong câu này
+            item.options.forEach((_, i) => {
+                const btn = document.getElementById(`mcq-${qIdx}-opt-${i}`);
+                btn.classList.remove('bg-emerald-50', 'border-emerald-500', 'text-emerald-900', 'bg-rose-50', 'border-rose-500', 'text-rose-900', 'font-semibold');
+                btn.querySelector('.status-icon').innerHTML = '';
+            });
+
+            const chosenBtn = document.getElementById(`mcq-${qIdx}-opt-${selectedIdx}`);
+            const correctBtn = document.getElementById(`mcq-${qIdx}-opt-${item.ans}`);
+
+            if (selectedIdx === item.ans) {
+                chosenBtn.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-900', 'font-semibold');
+                chosenBtn.querySelector('.status-icon').innerHTML = '✅';
+                expBox.className = "p-3 rounded-xl text-xs leading-relaxed bg-emerald-50 text-emerald-900 border border-emerald-200 block";
+                expBox.innerHTML = `<strong>Chính xác!</strong> ${item.explain}`;
+                addScore(`mcq-${qIdx}`);
+            } else {
+                chosenBtn.classList.add('bg-rose-50', 'border-rose-500', 'text-rose-900', 'font-semibold');
+                chosenBtn.querySelector('.status-icon').innerHTML = '❌';
+                correctBtn.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-900', 'font-semibold');
+                correctBtn.querySelector('.status-icon').innerHTML = '✅';
+                expBox.className = "p-3 rounded-xl text-xs leading-relaxed bg-amber-50 text-amber-900 border border-amber-200 block";
+                expBox.innerHTML = `<strong>Chưa chính xác.</strong> ${item.explain}`;
+            }
+        }
+
+        // --- DẠNG 2: ĐIỀN TỪ TIẾNG TRUNG (BÁM SÁT MỤC 17 ĐỀ CƯƠNG) ---
+        function renderFillBlanks(container) {
+            container.innerHTML = `
+                <div class="bg-rose-50/70 border border-rose-100 rounded-xl p-3 text-xs text-rose-900 flex flex-wrap items-center justify-between gap-2">
+                    <span><strong>Ngân hàng từ gợi ý (词库):</strong></span>
+                    <div class="flex flex-wrap gap-1.5 chinese-text font-bold">
+                        ${['对', '位于', '干杯', '产于', '结实', '轻便', '索赔', '拒赔'].map(w => `
+                            <span class="px-2 py-0.5 bg-white rounded border border-rose-200 text-rose-700 shadow-2xs">${w}</span>
+                        `).join('')}
+                    </div>
+                </div>
+                ${fillBlankQuestions.map((item, idx) => `
+                    <div class="p-4 rounded-xl border border-slate-200 bg-white space-y-2.5">
+                        <div class="text-sm sm:text-base font-medium text-slate-900 chinese-text leading-loose flex flex-wrap items-center gap-1.5">
+                            <span>${item.sentenceBefore}</span>
+                            <input type="text" id="fb-input-${idx}" placeholder="Nhập chữ Hán..." 
+                                class="w-28 px-2.5 py-1 text-center font-bold text-indigo-700 bg-indigo-50/50 border-b-2 border-indigo-400 rounded-t-md focus:outline-none focus:bg-white focus:border-indigo-600 transition">
+                            <span>${item.sentenceAfter}</span>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <span class="text-xs text-slate-500 italic">${item.hint}</span>
+                            <div class="flex gap-2">
+                                <button onclick="checkFillBlank(${idx})" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+                                    Kiểm tra
+                                </button>
+                                <button onclick="revealFillBlank(${idx})" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">
+                                    Xem đáp án
+                                </button>
+                            </div>
+                        </div>
+                        <div id="fb-feedback-${idx}" class="hidden p-2.5 rounded-lg text-xs"></div>
+                    </div>
+                `).join('')}
+            `;
+        }
+
+        function checkFillBlank(idx) {
+            const item = fillBlankQuestions[idx];
+            const input = document.getElementById(`fb-input-${idx}`);
+            const fb = document.getElementById(`fb-feedback-${idx}`);
+            const val = input.value.trim();
+
+            if (val === item.answer) {
+                input.classList.remove('border-indigo-400', 'border-rose-500');
+                input.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-800');
+                fb.className = "p-2.5 rounded-lg text-xs bg-emerald-50 text-emerald-900 border border-emerald-200 block";
+                fb.innerHTML = `✅ <strong>Chính xác!</strong> Nghĩa câu: <em>${item.fullMeaning}</em>`;
+                addScore(`fb-${idx}`);
+            } else {
+                input.classList.add('border-rose-500', 'bg-rose-50');
+                fb.className = "p-2.5 rounded-lg text-xs bg-rose-50 text-rose-900 border border-rose-200 block";
+                fb.innerHTML = `❌ Chưa đúng, hãy thử lại hoặc bấm "Xem đáp án".`;
+            }
+        }
+
+        function revealFillBlank(idx) {
+            const item = fillBlankQuestions[idx];
+            const input = document.getElementById(`fb-input-${idx}`);
+            const fb = document.getElementById(`fb-feedback-${idx}`);
+            input.value = item.answer;
+            fb.className = "p-2.5 rounded-lg text-xs bg-blue-50 text-blue-900 border border-blue-200 block";
+            fb.innerHTML = `💡 Đáp án đúng là <strong class="chinese-text text-sm">${item.answer}</strong>. Nghĩa câu: <em>${item.fullMeaning}</em>`;
+        }
+
+        // --- DẠNG 3: GHÉP THẺ 3 NGÔN NGỮ (ANH - TRUNG - VIỆT) ---
+        function initMatchingGame() {
+            selectedLeftCard = null;
+            matchedIds = new Set();
+            shuffledRightList = [...matchingPairs].sort(() => Math.random() - 0.5);
+        }
+
+        function renderMatchingGame(container) {
+            container.innerHTML = `
+                <div class="bg-emerald-50/70 border border-emerald-100 rounded-xl p-3 text-xs text-emerald-900 flex items-center justify-between">
+                    <span><strong>Cách chơi:</strong> Bấm chọn 1 thuật ngữ <strong>Tiếng Anh</strong> bên trái, sau đó bấm chọn cặp <strong>Tiếng Trung - Việt</strong> tương ứng bên phải.</span>
+                    <button onclick="resetMatchingOnly()" class="px-2.5 py-1 bg-white border border-emerald-200 rounded-lg text-emerald-700 font-semibold hover:bg-emerald-100 transition shrink-0 ml-2">
+                        Xáo trộn lại
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- Cột Tiếng Anh -->
+                    <div class="space-y-2">
+                        <div class="text-xs font-bold text-slate-500 uppercase tracking-wider px-1">Thuật ngữ Tiếng Anh</div>
+                        ${matchingPairs.map(item => {
+                            const isMatched = matchedIds.has(item.id);
+                            const isSelected = selectedLeftCard === item.id;
+                            let cls = "w-full text-left p-3 rounded-xl border text-xs sm:text-sm font-semibold transition ";
+                            if (isMatched) {
+                                cls += "bg-emerald-50 border-emerald-300 text-emerald-700 opacity-60 cursor-default";
+                            } else if (isSelected) {
+                                cls += "bg-indigo-600 border-indigo-600 text-white shadow-md";
+                            } else {
+                                cls += "bg-white border-slate-200 text-slate-800 hover:border-indigo-400";
+                            }
+                            return `<button onclick="selectMatchLeft('${item.id}')" class="${cls}" ${isMatched ? 'disabled' : ''}>${item.en}</button>`;
+                        }).join('')}
+                    </div>
+
+                    <!-- Cột Tiếng Trung - Việt -->
+                    <div class="space-y-2">
+                        <div class="text-xs font-bold text-slate-500 uppercase tracking-wider px-1">Nghĩa Trung - Việt</div>
+                        ${shuffledRightList.map(item => {
+                            const isMatched = matchedIds.has(item.id);
+                            let cls = "w-full text-left p-3 rounded-xl border text-xs sm:text-sm chinese-text transition ";
+                            if (isMatched) {
+                                cls += "bg-emerald-50 border-emerald-300 text-emerald-700 opacity-60 cursor-default";
+                            } else {
+                                cls += "bg-white border-slate-200 text-slate-700 hover:border-indigo-400";
+                            }
+                            return `<button onclick="selectMatchRight('${item.id}')" class="${cls}" ${isMatched ? 'disabled' : ''}>${item.cn_vi}</button>`;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectMatchLeft(id) {
+            if (matchedIds.has(id)) return;
+            selectedLeftCard = id;
+            renderMatchingGame(document.getElementById('quiz-container'));
+        }
+
+        function selectMatchRight(id) {
+            if (matchedIds.has(id)) return;
+            if (!selectedLeftCard) {
+                showToast("Hãy chọn 1 thuật ngữ Tiếng Anh ở cột bên trái trước!");
+                return;
+            }
+            if (selectedLeftCard === id) {
+                matchedIds.add(id);
+                selectedLeftCard = null;
+                addScore(`match-${id}`);
+                showToast("Ghép chính xác! +1 điểm");
+                renderMatchingGame(document.getElementById('quiz-container'));
+            } else {
+                showToast("Chưa khớp! Hãy kiểm tra lại nghĩa Trung - Việt.");
+                selectedLeftCard = null;
+                renderMatchingGame(document.getElementById('quiz-container'));
+            }
+        }
+
+        function resetMatchingOnly() {
+            initMatchingGame();
+            renderMatchingGame(document.getElementById('quiz-container'));
+        }
+
+        // --- DẠNG 4: TÌNH HUỐNG THỰC TẾ INCOTERMS 2020 ---
+        function renderCaseStudies(container) {
+            container.innerHTML = `
+                <div class="bg-amber-50/70 border border-amber-100 rounded-xl p-3 text-xs text-amber-900">
+                    <strong>Vận dụng thực tế Incoterms® 2020:</strong> Đọc kỹ phương thức vận tải, điểm chuyển giao rủi ro, nghĩa vụ thông quan và dỡ hàng trong từng tình huống để chọn điều kiện chuẩn xác.
+                </div>
+                ${caseStudies.map((cs, idx) => `
+                    <div class="p-4 rounded-xl border border-slate-200 bg-white space-y-3">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-xs font-bold">Case ${idx + 1}</span>
+                            <h3 class="text-sm font-bold text-slate-900">${cs.title}</h3>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-700 bg-slate-50 p-3 rounded-lg border border-slate-100 leading-relaxed">
+                            ${cs.scenario}
+                        </p>
+                        <div class="grid grid-cols-1 gap-2">
+                            ${cs.options.map((opt, optIdx) => `
+                                <button onclick="checkCase(${idx}, ${optIdx})" id="case-${idx}-opt-${optIdx}"
+                                    class="w-full text-left px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-700 hover:bg-slate-50 hover:border-amber-400 transition chinese-text">
+                                    ${opt}
+                                </button>
+                            `).join('')}
+                        </div>
+                        <div id="case-exp-${idx}" class="hidden p-3 rounded-xl text-xs leading-relaxed"></div>
+                    </div>
+                `).join('')}
+            `;
+        }
+
+        function checkCase(cIdx, optIdx) {
+            const cs = caseStudies[cIdx];
+            const expBox = document.getElementById(`case-exp-${cIdx}`);
+
+            cs.options.forEach((_, i) => {
+                const btn = document.getElementById(`case-${cIdx}-opt-${i}`);
+                btn.classList.remove('bg-emerald-50', 'border-emerald-500', 'text-emerald-900', 'font-bold', 'bg-rose-50', 'border-rose-500', 'text-rose-900');
+            });
+
+            const chosenBtn = document.getElementById(`case-${cIdx}-opt-${optIdx}`);
+            const correctBtn = document.getElementById(`case-${cIdx}-opt-${cs.correct}`);
+
+            if (optIdx === cs.correct) {
+                chosenBtn.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-900', 'font-bold');
+                expBox.className = "p-3 rounded-xl text-xs leading-relaxed bg-emerald-50 text-emerald-900 border border-emerald-200 block";
+                expBox.innerHTML = `✅ <strong>Phân tích chính xác!</strong> ${cs.reason}`;
+                addScore(`case-${cIdx}`);
+            } else {
+                chosenBtn.classList.add('bg-rose-50', 'border-rose-500', 'text-rose-900', 'font-bold');
+                correctBtn.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-900', 'font-bold');
+                expBox.className = "p-3 rounded-xl text-xs leading-relaxed bg-amber-50 text-amber-900 border border-amber-200 block";
+                expBox.innerHTML = `❌ <strong>Chưa phù hợp.</strong> ${cs.reason}`;
+            }
+        }
+
+        // Làm lại toàn bộ bài tập
+        function resetAllExercises() {
+            score = 0;
+            answeredQuestions.clear();
+            updateScoreUI();
+            initMatchingGame();
+            renderQuiz();
+            showToast("Đã đặt lại toàn bộ điểm số và bài tập!");
+        }
+    </script>
+</body>
+</html>
